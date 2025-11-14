@@ -15,9 +15,8 @@
 
 ### 2. 基础设施准备 ✅
 - [ ] Kubernetes 集群已创建
-- [ ] PostgreSQL 主从复制已配置
+- [ ] PostgreSQL 主从复制已配置（含全文搜索索引）
 - [ ] Redis 集群已部署
-- [ ] Elasticsearch/OpenSearch 已部署
 - [ ] S3/OSS 存储桶已创建
 - [ ] CDN 已配置
 - [ ] 负载均衡器已配置
@@ -138,7 +137,7 @@ kubectl exec -it gateway-0 -- curl http://localhost:4000/health
 - [ ] Prometheus 正在收集指标
 - [ ] Grafana 仪表板显示正常
 - [ ] Jaeger 追踪数据正常
-- [ ] 日志正在聚合到 Elasticsearch
+- [ ] 日志系统正常工作
 - [ ] 告警规则正常工作
 
 ### 5. 安全验证 ✅

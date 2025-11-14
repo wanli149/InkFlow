@@ -293,7 +293,7 @@ const sdk = new NodeSDK({
 
 ### 3. 数据保留
 
-- Jaeger: 配置存储后端（Elasticsearch、Cassandra）
+- Jaeger: 配置存储后端（Cassandra、Badger）
 - 建议保留 7-30 天的追踪数据
 - 定期清理旧数据
 

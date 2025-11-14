@@ -233,10 +233,7 @@ kubectl apply -f k8s/monitoring/jaeger.yaml
 ### 4. 部署 ELK Stack
 
 ```bash
-# 部署 Elasticsearch
-kubectl apply -f k8s/logging/elasticsearch.yaml
-
-# 部署 Logstash
+# 部署 Logstash (可选)
 kubectl apply -f k8s/logging/logstash.yaml
 
 # 部署 Kibana

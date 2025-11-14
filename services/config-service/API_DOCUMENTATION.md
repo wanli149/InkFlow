@@ -345,9 +345,8 @@ mutation SaveSearchSettings($input: SaveSiteSettingsInput!) {
 {
   "input": {
     "settings": {
-      "elasticsearchUrl": "http://localhost:9200",
-      "indexName": "inkflow_posts",
-      "analyzer": "chinese_analyzer",
+      "searchEnabled": true,
+      "searchLanguage": "chinese",
       "features": {
         "autoIndex": true,
         "highlightEnabled": true

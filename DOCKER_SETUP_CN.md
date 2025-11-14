@@ -142,9 +142,6 @@ docker pull postgres:15-alpine
 # Redis
 docker pull redis:7-alpine
 
-# OpenSearch
-docker pull opensearchproject/opensearch:2.8.0
-
 # MinIO
 docker pull minio/minio:latest
 

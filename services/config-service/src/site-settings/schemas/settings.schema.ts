@@ -90,18 +90,23 @@ export const emailSettingsSchema = {
 export const searchSettingsSchema = {
   type: 'object',
   properties: {
-    elasticsearchUrl: { type: 'string', format: 'uri' },
-    indexName: { type: 'string', pattern: '^[a-z0-9_]+$', maxLength: 50 },
-    analyzer: { type: 'string', maxLength: 50 },
+    enabled: { type: 'boolean', default: true },
+    language: { 
+      type: 'string', 
+      enum: ['chinese', 'english', 'simple'],
+      default: 'chinese'
+    },
+    minSearchLength: { type: 'integer', minimum: 1, maximum: 10, default: 2 },
+    maxResults: { type: 'integer', minimum: 10, maximum: 100, default: 50 },
     features: {
       type: 'object',
       properties: {
-        autoIndex: { type: 'boolean' },
-        highlightEnabled: { type: 'boolean' },
+        autoIndex: { type: 'boolean', default: true },
+        highlightEnabled: { type: 'boolean', default: true },
       },
     },
   },
-  required: ['elasticsearchUrl', 'indexName'],
+  required: ['enabled'],
   additionalProperties: false,
 };
 

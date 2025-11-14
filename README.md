@@ -22,9 +22,8 @@
 ### 后端服务
 - **Framework**: NestJS + TypeScript
 - **GraphQL**: Apollo Federation
-- **Database**: PostgreSQL + Prisma ORM
+- **Database**: PostgreSQL + Prisma ORM (with Full-Text Search)
 - **Cache**: Redis
-- **Search**: ElasticSearch
 - **Storage**: S3/MinIO
 - **Authentication**: JWT
 
@@ -120,7 +119,6 @@ npm run dev
 |------|------|----------|
 | PostgreSQL | 5432 | inkflow_user:inkflow_password |
 | Redis | 6379 | 无密码 |
-| ElasticSearch | 9200 | 无认证 |
 | MinIO | 9000/9001 | inkflow_minio:inkflow_minio_password |
 | Adminer | 8080 | 数据库管理工具 |
 
@@ -219,8 +217,8 @@ inkflow-blog-system/
 - 内容版本控制
 
 ### 🔍 智能搜索系统
-- ElasticSearch 全文搜索
-- 内容自动索引
+- PostgreSQL 全文搜索
+- 中文分词支持
 - 搜索结果排序和过滤
 - 搜索统计分析
 

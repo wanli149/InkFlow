@@ -224,14 +224,7 @@ ENABLE_IMAGE_PROCESSING=true
 # 日志级别：debug | info | warn | error
 LOG_LEVEL=info
 
-# Elasticsearch URL（可选，用于日志收集）
-ELASTICSEARCH_URL=http://localhost:9200
-
-# Elasticsearch 用户名
-ELASTICSEARCH_USERNAME=elastic
-
-# Elasticsearch 密码
-ELASTICSEARCH_PASSWORD=
+# 搜索功能使用 PostgreSQL 全文搜索，无需额外配置
 ```
 
 ## 监控和告警配置
@@ -414,7 +407,6 @@ CORS_ORIGIN=https://yourdomain.com,https://admin.yourdomain.com
 
 # 日志
 LOG_LEVEL=info
-ELASTICSEARCH_URL=https://elasticsearch.example.com:9200
 
 # 告警
 ALERT_SLACK_ENABLED=true

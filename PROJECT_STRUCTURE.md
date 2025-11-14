@@ -256,9 +256,8 @@ services/search-service/
 │   ├── app.module.ts
 │   ├── graphql/
 │   ├── modules/
-│   │   └── search/         # 搜索模块
+│   │   └── search/         # 搜索模块 (使用 PostgreSQL 全文搜索)
 │   └── services/
-│       └── elasticsearch.service.ts # ES 客户端
 ├── package.json
 └── tsconfig.json
 ```
@@ -301,9 +300,8 @@ packages/shared-utils/
 ### docker-compose.yml
 
 定义了以下服务：
-- **postgres**: PostgreSQL 数据库（多数据库配置）
+- **postgres**: PostgreSQL 数据库（多数据库配置 + 全文搜索）
 - **redis**: Redis 缓存
-- **elasticsearch**: ElasticSearch 搜索引擎
 - **minio**: MinIO 对象存储
 - **adminer**: 数据库管理工具
 

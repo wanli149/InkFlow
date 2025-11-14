@@ -6,7 +6,6 @@ const config = {
   infrastructure: [
     { name: 'PostgreSQL', host: 'localhost', port: 5432, type: 'tcp' },
     { name: 'Redis', host: 'localhost', port: 6379, type: 'tcp' },
-    { name: 'OpenSearch/Elasticsearch', host: 'localhost', port: 9200, type: 'http', path: '/' },
     { name: 'MinIO (S3)', host: 'localhost', port: 9000, type: 'http', path: '/minio/health/live' },
   ],
   services: [

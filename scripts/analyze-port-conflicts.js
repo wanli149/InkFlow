@@ -125,7 +125,6 @@ console.log(`
   基础设施:
     PostgreSQL:     5432
     Redis:          6379
-    OpenSearch:     9200
     MinIO:          9000
   
   后端服务:
