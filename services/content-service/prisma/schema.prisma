@@ -1,0 +1,398 @@
+// Prisma Schema for Content Service
+// 内容管理服务数据模型
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/content-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("CONTENT_DATABASE_URL")
+}
+
+// 文章表
+model Post {
+  id          String      @id @default(uuid())
+  title       String
+  slug        String      @unique
+  content     String      @db.Text
+  excerpt     String?     @db.Text
+  status      PostStatus  @default(DRAFT)
+  accessLevel AccessLevel @default(PUBLIC) @map("access_level") // 访问级别
+  authorId    String      @map("author_id")
+  categoryId  String?     @map("category_id")
+
+  // SEO 相关
+  metaTitle       String? @map("meta_title")
+  metaDescription String? @map("meta_description")
+  metaKeywords    String? @map("meta_keywords") // SEO 关键词
+
+  // 媒体相关
+  featuredImage String? @map("featured_image")
+  featured      Boolean @default(false)
+
+  // 阅读体验
+  readingTime Int? @map("reading_time") // 预估阅读时间（分钟）
+  wordCount   Int? @map("word_count") // 字数统计
+
+  // 统计数据
+  viewCount    Int @default(0) @map("view_count")
+  commentCount Int @default(0) @map("comment_count")
+  likeCount    Int @default(0) @map("like_count")
+  shareCount   Int @default(0) @map("share_count") // 分享次数
+
+  // 内容质量
+  qualityScore Float? @default(0) @map("quality_score") // 内容质量评分（0-100）
+
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at") // 软删除时间戳
+
+  // 关联关系
+  category      Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags          PostTag[]
+  comments      Comment[]
+  likes         PostLike[]
+  seriesItems   PostSeriesItem[]
+  resourceLinks ResourceLink[] // 🆕 关联到独立的资源表
+
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([publishedAt])
+  @@index([slug])
+  @@index([featured]) // 优化首页特色文章查询
+  @@index([status, publishedAt]) // 复合索引：已发布文章按时间排序
+  @@index([categoryId, status, publishedAt]) // 复合索引：分类页面查询
+  @@index([deletedAt]) // 软删除查询
+  // 全文搜索索引需要手动创建：CREATE EXTENSION IF NOT EXISTS pg_trgm;
+  // CREATE INDEX posts_title_gin_idx ON posts USING gin(title gin_trgm_ops);
+  // CREATE INDEX posts_content_gin_idx ON posts USING gin(content gin_trgm_ops);
+  @@map("posts")
+}
+
+// 文章状态枚举
+enum PostStatus {
+  DRAFT // 草稿
+  PUBLISHED // 已发布
+  ARCHIVED // 已归档
+}
+
+// 访问级别枚举
+enum AccessLevel {
+  PUBLIC // 公开
+  MEMBER // 普通会员
+  PAID // 付费内容
+  TIER_1 // 青铜会员
+  TIER_2 // 白银会员
+  TIER_3 // 黄金会员
+}
+
+// 分类表
+model Category {
+  id          String  @id @default(uuid())
+  name        String
+  slug        String  @unique
+  description String? @db.Text
+  parentId    String? @map("parent_id")
+  order       Int     @default(0)
+
+  // 性能优化字段
+  postCount Int     @default(0) @map("post_count") // 文章数量缓存
+  isVisible Boolean @default(true) @map("is_visible") // 是否显示
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryHierarchy")
+  posts    Post[]
+
+  @@index([slug])
+  @@index([parentId])
+  @@index([order]) // 排序查询
+  @@index([isVisible, order]) // 可见分类排序
+  @@map("categories")
+}
+
+// 标签表
+model Tag {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String? @db.Text // 标签描述
+
+  // 性能优化字段
+  postCount Int     @default(0) @map("post_count") // 文章数量缓存
+  color     String? // 标签颜色（用于前端展示）
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  posts PostTag[]
+
+  @@index([slug])
+  @@index([postCount]) // 热门标签查询
+  @@map("tags")
+}
+
+// 文章-标签关联表
+model PostTag {
+  postId String @map("post_id")
+  tagId  String @map("tag_id")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([postId])
+  @@index([tagId])
+  @@map("post_tags")
+}
+
+// 评论表
+model Comment {
+  id           String        @id @default(uuid())
+  postId       String        @map("post_id")
+  authorId     String        @map("author_id")
+  authorName   String?       @map("author_name") // 缓存的作者名称
+  authorAvatar String?       @map("author_avatar") // 缓存的作者头像
+  content      String        @db.Text
+  status       CommentStatus @default(PENDING)
+  parentId     String?       @map("parent_id")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  // 关联关系
+  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([status])
+  @@index([parentId])
+  @@index([postId, status, createdAt]) // 复合索引：文章评论列表查询
+  @@index([status, createdAt]) // 复合索引：管理后台评论审核
+  @@map("comments")
+}
+
+// 评论状态枚举
+enum CommentStatus {
+  PENDING // 待审核
+  APPROVED // 已批准
+  REJECTED // 已拒绝
+  SPAM // 垃圾评论
+}
+
+// 页面表
+model Page {
+  id          String      @id @default(uuid())
+  title       String
+  slug        String      @unique
+  content     String      @db.Text
+  excerpt     String?     @db.Text
+  template    String      @default("default") // 页面模板
+  status      PostStatus  @default(DRAFT)
+  authorId    String      @map("author_id")
+  parentId    String?     @map("parent_id") // 父页面ID（支持层级）
+  order       Int         @default(0) // 排序
+
+  // SEO 相关
+  metaTitle       String? @map("meta_title")
+  metaDescription String? @map("meta_description")
+  metaKeywords    String? @map("meta_keywords")
+
+  // 媒体相关
+  featuredImage String? @map("featured_image")
+
+  // 功能开关
+  showInMenu     Boolean @default(true) @map("show_in_menu")
+  enableComments Boolean @default(false) @map("enable_comments")
+  enableSidebar  Boolean @default(true) @map("enable_sidebar")
+
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // 关联关系
+  parent   Page?  @relation("PageHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Page[] @relation("PageHierarchy")
+
+  @@index([authorId])
+  @@index([status])
+  @@index([slug])
+  @@index([parentId])
+  @@index([order])
+  @@map("pages")
+}
+
+// 点赞表
+model PostLike {
+  id        String   @id @default(uuid())
+  postId    String   @map("post_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // 关联关系
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId]) // 一个用户只能点赞一次
+  @@index([postId])
+  @@index([userId])
+  @@map("post_likes")
+}
+
+// 文章系列表
+model PostSeries {
+  id          String   @id @default(uuid())
+  title       String // 系列标题
+  slug        String   @unique
+  description String?  @db.Text
+  coverImage  String?  @map("cover_image")
+  authorId    String   @map("author_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  posts PostSeriesItem[]
+
+  @@index([authorId])
+  @@index([slug])
+  @@map("post_series")
+}
+
+// 系列文章关联表
+model PostSeriesItem {
+  id       String @id @default(uuid())
+  seriesId String @map("series_id")
+  postId   String @map("post_id")
+  order    Int    @default(0) // 在系列中的顺序
+
+  // 关联关系
+  series PostSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  post   Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([seriesId, postId])
+  @@index([seriesId])
+  @@index([postId])
+  @@index([order])
+  @@map("post_series_items")
+}
+
+// 🆕 资源链接表（从 JSONB 迁移到独立表）
+model ResourceLink {
+  id          String              @id @default(uuid())
+  postId      String              @map("post_id")
+  title       String
+  description String?             @db.Text // 资源描述
+  
+  // 网盘链接信息
+  platform String // 网盘平台：BAIDU | ALIYUN | LANZOU | 123PAN | QUARK 等
+  url      String // 网盘分享链接
+  password String? // 提取码（如果需要）
+  fileSize String? @map("file_size") // 文件大小
+  fileType String? @map("file_type") // 文件类型
+  
+  // 链接状态
+  linkStatus    ResourceLinkStatus @default(ACTIVE) @map("link_status") // ACTIVE | INVALID | CHECKING
+  lastCheckedAt DateTime?          @map("last_checked_at") // 最后检测时间
+  
+  // 付费设置（简化）
+  isFree             Boolean @default(false) @map("is_free")
+  requireAd          Boolean @default(false) @map("require_ad") // 免费资源是否需要看广告
+  requireAdForRepeat Boolean @default(true) @map("require_ad_for_repeat") // 已购用户再次查看是否需要看广告
+  directPrice        Decimal? @db.Decimal(10, 2) @map("direct_price") // 直接付款价格（元）
+  pointsPrice        Int? @map("points_price") // 积分价格
+  dailyViewLimit     Int     @default(5) @map("daily_view_limit") // 每日查看次数限制
+  
+  // 统计
+  viewCount   Int     @default(0) @map("view_count") // 查看次数
+  accessCount Int     @default(0) @map("access_count") // 获取链接次数
+  revenue     Decimal @default(0) @db.Decimal(10, 2) // 总收入
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  // 关联关系
+  post           Post                   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  accessRecords  ResourceAccessRecord[]
+  invalidReports LinkInvalidReport[]
+  
+  @@index([postId])
+  @@index([platform])
+  @@index([linkStatus])
+  @@index([postId, linkStatus]) // 复合索引：文章资源查询
+  @@map("resource_links")
+}
+
+// 🆕 资源链接状态枚举
+enum ResourceLinkStatus {
+  ACTIVE   // 有效
+  INVALID  // 失效
+  CHECKING // 检测中
+}
+
+// 🆕 资源访问记录表（不是下载记录，是获取链接记录）
+model ResourceAccessRecord {
+  id             String   @id @default(uuid())
+  userId         String?  @map("user_id") // 可为空（游客）
+  resourceId     String   @map("resource_id")
+  accessType     ResourceAccessType @map("access_type") // FIRST_PURCHASE | REPEAT_ACCESS
+  paymentMethod  String   @map("payment_method") // DIRECT | POINTS | AD | FREE
+  amount         Decimal? @db.Decimal(10, 2) // 支付金额
+  pointsUsed     Int? @map("points_used") // 使用积分
+  ipAddress      String?  @map("ip_address") // IP地址（防刷）
+  userAgent      String?  @map("user_agent") // 用户代理
+  linkExpiresAt  DateTime? @map("link_expires_at") // 链接显示过期时间（30秒后）
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  // 关联关系
+  resource ResourceLink @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([resourceId])
+  @@index([userId, resourceId]) // 复合索引：检查用户是否已购买
+  @@index([createdAt])
+  @@index([linkExpiresAt]) // 清理过期记录
+  @@index([ipAddress, createdAt]) // 防刷检测
+  @@map("resource_access_records")
+}
+
+// 🆕 资源访问类型枚举
+enum ResourceAccessType {
+  FIRST_PURCHASE // 首次购买
+  REPEAT_ACCESS  // 重复访问
+}
+
+// 🆕 链接失效报告表
+model LinkInvalidReport {
+  id         String                  @id @default(uuid())
+  resourceId String                  @map("resource_id")
+  userId     String?                 @map("user_id")
+  reason     String                  @db.Text // 失效原因
+  status     LinkInvalidReportStatus @default(PENDING)
+  
+  createdAt  DateTime  @default(now()) @map("created_at")
+  resolvedAt DateTime? @map("resolved_at")
+  
+  // 关联关系
+  resource ResourceLink @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  
+  @@index([resourceId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("link_invalid_reports")
+}
+
+// 🆕 链接失效报告状态枚举
+enum LinkInvalidReportStatus {
+  PENDING   // 待处理
+  CONFIRMED // 已确认
+  RESOLVED  // 已解决
+}

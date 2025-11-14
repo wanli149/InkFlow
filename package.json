@@ -1,0 +1,62 @@
+{
+  "name": "@inkflow/monorepo",
+  "version": "1.0.0",
+  "description": "InkFlow Blog System Monorepo",
+  "private": true,
+  "workspaces": [
+    "services/*",
+    "clients/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:gateway": "npm run dev --workspace=services/gateway",
+    "dev:auth": "npm run dev --workspace=services/auth-service",
+    "dev:content": "npm run dev --workspace=services/content-service",
+    "dev:config": "npm run dev --workspace=services/config-service",
+    "dev:media": "npm run dev --workspace=services/media-service",
+    "dev:monetization": "npm run dev --workspace=services/monetization-service",
+    "dev:theme": "npm run dev --workspace=clients/theme-client",
+    "dev:admin": "npm run dev --workspace=clients/admin-client",
+    "build:all": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "test:integration": "vitest --run --config tests/integration/vitest.config.ts",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "test:coverage": "npm run test -- --coverage",
+    "test:coverage:report": "node scripts/generate-test-coverage.js",
+    "verify:services": "bash scripts/verify-services.sh",
+    "test:apis": "node scripts/test-apis.js",
+    "test:features": "node scripts/test-new-features.js",
+    "migrate:features": "pwsh scripts/migrate-new-features.ps1",
+    "health:check": "node scripts/system-health-check.js",
+    "health:services": "node scripts/check-services-health.js",
+    "health:infrastructure": "node scripts/check-infrastructure.js",
+    "health:clients": "node scripts/check-clients.js",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "migrate:all": "pwsh scripts/migrate-all-services.ps1",
+    "migrate:docker": "docker-compose -f docker-compose.migrate.yml up",
+    "db:reset": "pwsh scripts/reset-database.ps1"
+  },
+  "devDependencies": {
+    "@apollo/client": "^3.7.17",
+    "@playwright/test": "^1.36.2",
+    "@types/node": "^20.4.2",
+    "cross-fetch": "^4.0.0",
+    "eslint": "^8.45.0",
+    "playwright": "^1.36.2",
+    "prettier": "^3.0.0",
+    "typescript": "^5.1.6",
+    "vitest": "^0.34.1"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "overrides": {
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "@vue/apollo-composable": "^4.0.0-beta.11"
+  }
+}

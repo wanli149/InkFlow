@@ -1,0 +1,70 @@
+# 友情链接相关查询和 Mutation
+
+# 获取所有友情链接
+query GetFriendLinks($activeOnly: Boolean) {
+  friendLinks(activeOnly: $activeOnly) {
+    id
+    name
+    url
+    description
+    logo
+    order
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+# 获取单个友情链接
+query GetFriendLink($id: ID!) {
+  friendLink(id: $id) {
+    id
+    name
+    url
+    description
+    logo
+    order
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+# 创建友情链接（管理员）
+mutation CreateFriendLink($input: CreateFriendLinkInput!) {
+  createFriendLink(input: $input) {
+    id
+    name
+    url
+    description
+    logo
+    order
+    isActive
+  }
+}
+
+# 更新友情链接（管理员）
+mutation UpdateFriendLink($input: UpdateFriendLinkInput!) {
+  updateFriendLink(input: $input) {
+    id
+    name
+    url
+    description
+    logo
+    order
+    isActive
+  }
+}
+
+# 删除友情链接（管理员）
+mutation DeleteFriendLink($id: ID!) {
+  deleteFriendLink(id: $id)
+}
+
+# 切换友情链接状态（管理员）
+mutation ToggleFriendLinkActive($id: ID!) {
+  toggleFriendLinkActive(id: $id) {
+    id
+    isActive
+  }
+}

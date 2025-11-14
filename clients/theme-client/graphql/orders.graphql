@@ -1,0 +1,77 @@
+# 订单相关查询
+
+# 查询我的订单列表
+query GetMyOrders($userId: ID!, $orderType: OrderType, $limit: Int, $offset: Int) {
+  myOrders(userId: $userId, orderType: $orderType, limit: $limit, offset: $offset) {
+    id
+    orderType
+    amount
+    status
+    paymentMethod
+    resourceId
+    resource {
+      id
+      title
+    }
+    pointsAmount
+    postId
+    post {
+      id
+      title
+    }
+    donationMessage
+    paidAt
+    createdAt
+  }
+}
+
+# 查询订单详情
+query GetOrderDetail($orderId: ID!) {
+  order(id: $orderId) {
+    id
+    userId
+    orderType
+    amount
+    status
+    paymentMethod
+    paymentUrl
+    externalOrderId
+    resourceId
+    resource {
+      id
+      title
+      description
+      platform
+    }
+    pointsAmount
+    postId
+    post {
+      id
+      title
+      slug
+    }
+    donationMessage
+    expiresAt
+    paidAt
+    createdAt
+    updatedAt
+  }
+}
+
+# 查询订单支付状态
+query GetOrderPaymentStatus($orderId: ID!) {
+  orderPaymentStatus(orderId: $orderId) {
+    orderId
+    status
+    paidAt
+    message
+  }
+}
+
+# 取消订单
+mutation CancelOrder($orderId: ID!) {
+  cancelOrder(orderId: $orderId) {
+    id
+    status
+  }
+}

@@ -1,0 +1,19 @@
+# robots.txt for InkFlow Theme
+
+User-agent: *
+Allow: /
+
+# Disallow private pages
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /verify-email
+
+# Disallow API endpoints
+Disallow: /api/
+Disallow: /_nuxt/
+
+# Sitemap
+Sitemap: http://localhost:3000/sitemap.xml

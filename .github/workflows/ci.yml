@@ -1,0 +1,383 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  NODE_VERSION: '18.x'
+
+jobs:
+  # 代码质量检查
+  lint:
+    name: Lint and Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run ESLint
+        run: npm run lint
+      
+      - name: Check code formatting
+        run: npm run format:check
+
+  # 类型检查
+  typecheck:
+    name: TypeScript Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run type check
+        run: npm run type-check
+
+  # 单元测试
+  test-services:
+    name: Test Backend Services
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: inkflow_test
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: inkflow_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      
+      redis:
+        image: redis:6
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+    
+    strategy:
+      matrix:
+        service:
+          - auth-service
+          - content-service
+          - config-service
+          - monetization-service
+          - media-service
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd services/${{ matrix.service }}
+          npm ci
+      
+      - name: Run Prisma migrations
+        run: |
+          cd services/${{ matrix.service }}
+          npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://inkflow_test:test_password@localhost:5432/inkflow_test
+      
+      - name: Run tests
+        run: |
+          cd services/${{ matrix.service }}
+          npm run test:cov
+        env:
+          DATABASE_URL: postgresql://inkflow_test:test_password@localhost:5432/inkflow_test
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./services/${{ matrix.service }}/coverage/lcov.info
+          flags: ${{ matrix.service }}
+
+  # 前端测试
+  test-clients:
+    name: Test Frontend Clients
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        client:
+          - admin-client
+          - theme-client
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd clients/${{ matrix.client }}
+          npm ci
+      
+      - name: Run tests
+        run: |
+          cd clients/${{ matrix.client }}
+          npm run test:cov
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./clients/${{ matrix.client }}/coverage/lcov.info
+          flags: ${{ matrix.client }}
+
+  # 集成测试
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: [test-services]
+    
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: inkflow_test
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: inkflow_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      
+      redis:
+        image: redis:6
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+      
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.5.0
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: false
+        options: >-
+          --health-cmd "curl -f http://localhost:9200/_cluster/health"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 9200:9200
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run database migrations
+        run: |
+          cd services/auth-service && npx prisma migrate deploy
+          cd ../content-service && npx prisma migrate deploy
+          cd ../config-service && npx prisma migrate deploy
+          cd ../monetization-service && npx prisma migrate deploy
+          cd ../media-service && npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://inkflow_test:test_password@localhost:5432/inkflow_test
+      
+      - name: Start services
+        run: |
+          npm run build:all
+          npm run start:all &
+          sleep 30
+        env:
+          DATABASE_URL: postgresql://inkflow_test:test_password@localhost:5432/inkflow_test
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          ELASTICSEARCH_NODE: http://localhost:9200
+      
+      - name: Run integration tests
+        run: npm run test:integration
+        env:
+          GRAPHQL_ENDPOINT: http://localhost:4000/graphql
+
+  # E2E 测试
+  e2e-tests:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    needs: [integration-tests]
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Install Playwright
+        run: npx playwright install --with-deps
+      
+      - name: Start Docker Compose
+        run: docker-compose up -d
+      
+      - name: Wait for services
+        run: |
+          sleep 60
+          curl --retry 10 --retry-delay 5 --retry-connrefused http://localhost:4000/health
+      
+      - name: Run E2E tests
+        run: npm run test:e2e
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report/
+      
+      - name: Stop Docker Compose
+        if: always()
+        run: docker-compose down
+
+  # 构建 Docker 镜像
+  build-images:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, test-services, test-clients]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    
+    strategy:
+      matrix:
+        service:
+          - gateway
+          - auth-service
+          - content-service
+          - config-service
+          - monetization-service
+          - media-service
+          - admin-client
+          - theme-client
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v4
+        with:
+          images: inkflow/${{ matrix.service }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix={{branch}}-
+      
+      - name: Build and push
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ./docker/production/Dockerfile.${{ matrix.service }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=registry,ref=inkflow/${{ matrix.service }}:buildcache
+          cache-to: type=registry,ref=inkflow/${{ matrix.service }}:buildcache,mode=max
+
+  # 安全扫描
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: [build-images]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v2
+        with:
+          sarif_file: 'trivy-results.sarif'
+      
+      - name: Run npm audit
+        run: npm audit --audit-level=moderate
+
+  # 通知
+  notify:
+    name: Notify
+    runs-on: ubuntu-latest
+    needs: [e2e-tests, build-images]
+    if: always()
+    
+    steps:
+      - name: Send notification
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: 'CI Pipeline completed'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        if: always()

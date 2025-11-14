@@ -1,0 +1,249 @@
+@use 'tailwindcss/base';
+@use 'tailwindcss/components';
+@use 'tailwindcss/utilities';
+
+// 导入 Widget 统一样式
+@use './widgets';
+
+// 导入动画效果样式
+@use './animations';
+
+// 防止 FOUC (Flash of Unstyled Content)
+html {
+  visibility: visible;
+  opacity: 1;
+}
+
+// 璞玉主题 CSS Variables
+:root {
+  // 颜色配置
+  --puyu-primary-background: #F8F7F2;
+  --puyu-secondary-background: #FFFFFF;
+  --puyu-heading-text: #1F1F1F;
+  --puyu-accent-color: #3A5F5B;
+  --puyu-border-color: #EAEAEA;
+  
+  // 排版配置
+  --puyu-font-stack: Georgia, "Times New Roman", serif;
+  --puyu-base-font-size: 17px;
+  --puyu-base-line-height: 1.8;
+  
+  // 布局配置
+  --puyu-content-max-width: 720px;
+  --puyu-border-radius: 6px;
+  --puyu-transition-speed: 300ms;
+  --puyu-shadow-intensity: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+// 基础样式
+body {
+  background: var(--puyu-primary-background);
+  // 添加微妙的背景纹理，让毛玻璃效果更明显
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(58, 95, 91, 0.02) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(58, 95, 91, 0.02) 0%, transparent 50%),
+    linear-gradient(135deg, rgba(248, 247, 242, 1) 0%, rgba(255, 255, 255, 0.95) 100%);
+  color: var(--puyu-heading-text);
+  font-family: var(--puyu-font-stack);
+  font-size: var(--puyu-base-font-size);
+  line-height: var(--puyu-base-line-height);
+  transition: all var(--puyu-transition-speed) ease;
+  min-height: 100vh;
+}
+
+// 璞玉主题组件样式
+.puyu-card {
+  background-color: var(--puyu-secondary-background);
+  border: 1px solid var(--puyu-border-color);
+  border-radius: var(--puyu-border-radius);
+  box-shadow: var(--puyu-shadow-intensity);
+  transition: all var(--puyu-transition-speed) ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.15);
+  }
+}
+
+.puyu-button {
+  background-color: var(--puyu-accent-color);
+  color: var(--puyu-secondary-background);
+  border: none;
+  border-radius: var(--puyu-border-radius);
+  padding: 0.75rem 1.5rem;
+  font-family: var(--puyu-font-stack);
+  font-weight: 500;
+  transition: all var(--puyu-transition-speed) ease;
+  cursor: pointer;
+  
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+  
+  &.secondary {
+    background-color: transparent;
+    color: var(--puyu-accent-color);
+    border: 1px solid var(--puyu-accent-color);
+  }
+}
+
+// 标题样式
+h1, h2, h3, h4, h5, h6 {
+  color: var(--puyu-heading-text);
+  font-family: var(--puyu-font-stack);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.875rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+
+// 链接样式
+a {
+  color: var(--puyu-accent-color);
+  text-decoration: none;
+  transition: all var(--puyu-transition-speed) ease;
+  
+  &:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+  }
+}
+
+// 容器样式
+.puyu-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+// 内容区域
+.puyu-content {
+  max-width: var(--puyu-content-max-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+// 文章样式
+.puyu-article {
+  background-color: var(--puyu-secondary-background);
+  border-radius: var(--puyu-border-radius);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--puyu-shadow-intensity);
+  
+  .article-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--puyu-heading-text);
+  }
+  
+  .article-meta {
+    color: #666;
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--puyu-border-color);
+  }
+  
+  .article-content {
+    line-height: var(--puyu-base-line-height);
+    
+    p {
+      margin-bottom: 1rem;
+    }
+    
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--puyu-border-radius);
+      margin: 1rem 0;
+    }
+    
+    blockquote {
+      border-left: 4px solid var(--puyu-accent-color);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      font-style: italic;
+      color: #666;
+    }
+    
+    code {
+      background-color: #f5f5f5;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.875rem;
+    }
+    
+    pre {
+      background-color: #f5f5f5;
+      padding: 1rem;
+      border-radius: var(--puyu-border-radius);
+      overflow-x: auto;
+      margin: 1rem 0;
+      
+      code {
+        background: none;
+        padding: 0;
+      }
+    }
+  }
+}
+
+// 侧边栏样式
+.puyu-sidebar {
+  .widget {
+    background-color: var(--puyu-secondary-background);
+    border-radius: var(--puyu-border-radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--puyu-shadow-intensity);
+    
+    .widget-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--puyu-heading-text);
+    }
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  :root {
+    --puyu-base-font-size: 16px;
+    --puyu-content-max-width: 100%;
+  }
+  
+  .puyu-article {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    
+    .article-title {
+      font-size: 1.75rem;
+    }
+  }
+  
+  h1 { font-size: 1.875rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+}
+
+// 平滑滚动
+html {
+  scroll-behavior: smooth;
+}
+
+// 选择文本样式
+::selection {
+  background-color: var(--puyu-accent-color);
+  color: var(--puyu-secondary-background);
+}

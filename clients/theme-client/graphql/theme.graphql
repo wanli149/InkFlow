@@ -1,0 +1,41 @@
+query GetThemeSettings($themeId: String!) {
+  themeSettings(themeId: $themeId) {
+    id
+    themeId
+    configJson {
+      primaryBackground
+      secondaryBackground
+      headingText
+      accentColor
+      borderColor
+      fontStack
+      customFontCss
+      baseFontSize
+      baseLineHeight
+      headingStyle
+      contentMaxWidth
+      sidebarEnabled
+      borderRadius
+      shadowIntensity
+      transitionSpeed
+      hoverEffect
+      smoothScrollEnabled
+      postListModules {
+        type
+        settings
+        order
+      }
+    }
+    homePageModules {
+      type
+      settings
+      order
+    }
+    sidebarWidgets {
+      type
+      settings
+      order
+    }
+    updatedAt
+  }
+}

@@ -1,0 +1,151 @@
+# 资源列表管理
+query GetResourceLinks($postId: ID, $platform: String, $limit: Int, $offset: Int) {
+  resourceLinks(postId: $postId, platform: $platform, limit: $limit, offset: $offset) {
+    id
+    postId
+    title
+    description
+    platform
+    url
+    password
+    fileSize
+    fileType
+    linkStatus
+    lastCheckedAt
+    isFree
+    requireAd
+    requireAdForRepeat
+    directPrice
+    pointsPrice
+    dailyViewLimit
+    viewCount
+    accessCount
+    revenue
+    createdAt
+    updatedAt
+    post {
+      id
+      title
+    }
+  }
+}
+
+# 资源详情
+query GetResourceLink($id: ID!) {
+  resourceLink(id: $id) {
+    id
+    postId
+    title
+    description
+    platform
+    url
+    password
+    fileSize
+    fileType
+    linkStatus
+    lastCheckedAt
+    isFree
+    requireAd
+    requireAdForRepeat
+    directPrice
+    pointsPrice
+    dailyViewLimit
+    viewCount
+    accessCount
+    revenue
+    createdAt
+    updatedAt
+  }
+}
+
+# 资源访问记录
+query GetResourceAccessRecords($resourceId: ID, $userId: ID, $limit: Int, $offset: Int) {
+  resourceAccessRecords(resourceId: $resourceId, userId: $userId, limit: $limit, offset: $offset) {
+    id
+    userId
+    resourceId
+    accessType
+    paymentMethod
+    amount
+    pointsUsed
+    ipAddress
+    userAgent
+    linkExpiresAt
+    createdAt
+    user {
+      id
+      username
+      displayName
+    }
+    resource {
+      id
+      title
+    }
+  }
+}
+
+# 网盘平台列表
+query GetNetdiskPlatforms {
+  netdiskPlatforms {
+    id
+    name
+    code
+    icon
+    isActive
+    usageCount
+    createdAt
+  }
+}
+
+# 资源统计
+query GetResourceStats($startDate: DateTime, $endDate: DateTime) {
+  resourceStats(startDate: $startDate, endDate: $endDate) {
+    totalResources
+    totalAccess
+    totalRevenue
+    directPayRevenue
+    pointsRevenue
+    byPlatform {
+      platform
+      count
+      accessCount
+      revenue
+    }
+    topResources {
+      id
+      title
+      accessCount
+      revenue
+    }
+    dailyStats {
+      date
+      accessCount
+      revenue
+    }
+  }
+}
+
+# 变更操作
+mutation UpdateResourceLink($id: ID!, $input: UpdateResourceLinkInput!) {
+  updateResourceLink(id: $id, input: $input) {
+    id
+    title
+    platform
+    isFree
+    directPrice
+    pointsPrice
+    linkStatus
+  }
+}
+
+mutation DeleteResourceLink($id: ID!) {
+  deleteResourceLink(id: $id)
+}
+
+mutation CheckResourceLink($id: ID!) {
+  checkResourceLink(id: $id) {
+    id
+    linkStatus
+    lastCheckedAt
+  }
+}

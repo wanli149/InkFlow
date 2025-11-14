@@ -1,0 +1,158 @@
+# 资源相关查询和变更
+
+# 查询文章的资源列表
+query GetPostResources($postId: ID!) {
+  post(id: $postId) {
+    id
+    resources {
+      id
+      title
+      description
+      platform
+      fileSize
+      fileType
+      linkStatus
+      isFree
+      requireAd
+      directPrice
+      pointsPrice
+      viewCount
+      accessCount
+    }
+  }
+}
+
+# 查询单个资源详情
+query GetResourceDetail($resourceId: ID!) {
+  resourceLink(id: $resourceId) {
+    id
+    postId
+    title
+    description
+    platform
+    url
+    password
+    fileSize
+    fileType
+    linkStatus
+    lastCheckedAt
+    isFree
+    requireAd
+    requireAdForRepeat
+    directPrice
+    pointsPrice
+    dailyViewLimit
+    viewCount
+    accessCount
+    revenue
+    createdAt
+    updatedAt
+  }
+}
+
+# 检查资源访问权限
+query CheckResourceAccess($resourceId: ID!) {
+  checkResourceAccess(resourceId: $resourceId) {
+    hasPurchased
+    canAccess
+    requirePayment
+    requireAd
+    requirePoints
+    message
+    accessOptions {
+      method
+      price
+      points
+      available
+      reason
+    }
+  }
+}
+
+# 查询我的资源列表
+query GetMyResources($userId: ID!, $limit: Int, $offset: Int) {
+  myResources(userId: $userId, limit: $limit, offset: $offset) {
+    id
+    resourceId
+    resource {
+      id
+      title
+      description
+      platform
+      fileSize
+      fileType
+      postId
+      post {
+        id
+        title
+        slug
+      }
+    }
+    accessType
+    paymentMethod
+    amount
+    pointsUsed
+    createdAt
+  }
+}
+
+# 直接付款获取资源
+mutation PurchaseResource($resourceId: ID!, $paymentMethod: PaymentMethod!) {
+  purchaseResource(resourceId: $resourceId, paymentMethod: $paymentMethod) {
+    id
+    orderType
+    amount
+    status
+    paymentUrl
+    expiresAt
+  }
+}
+
+# 使用积分获取资源
+mutation AccessResourceWithPoints($resourceId: ID!) {
+  accessResourceWithPoints(resourceId: $resourceId) {
+    success
+    message
+    url
+    password
+    expiresAt
+  }
+}
+
+# 观看广告后获取资源
+mutation AccessResourceWithAd($resourceId: ID!, $adViewId: ID!) {
+  accessResourceWithAd(resourceId: $resourceId, adViewId: $adViewId) {
+    success
+    message
+    url
+    password
+    expiresAt
+  }
+}
+
+# 报告链接失效
+mutation ReportInvalidLink($resourceId: ID!, $reason: String!) {
+  reportInvalidLink(resourceId: $resourceId, reason: $reason) {
+    success
+    message
+  }
+}
+
+# 查询资源访问记录
+query GetResourceAccessRecords($userId: ID!, $limit: Int, $offset: Int) {
+  resourceAccessRecords(userId: $userId, limit: $limit, offset: $offset) {
+    id
+    resourceId
+    resource {
+      id
+      title
+      platform
+    }
+    accessType
+    paymentMethod
+    amount
+    pointsUsed
+    linkExpiresAt
+    createdAt
+  }
+}

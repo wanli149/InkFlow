@@ -1,0 +1,190 @@
+// Prisma Schema for Monetization Service
+// 付费订阅服务数据模型
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/monetization-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("MONETIZATION_DATABASE_URL")
+}
+
+// 订单表
+model Order {
+  id              String        @id @default(uuid())
+  userId          String?       @map("user_id") // 🔄 改为可空（支持游客）
+  orderType       OrderType     @default(RESOURCE_ACCESS) @map("order_type") // 🆕 订单类型
+  amount          Decimal       @db.Decimal(10, 2)
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod @map("payment_method")
+  paymentUrl      String?       @map("payment_url") @db.Text
+  externalOrderId String?       @unique @map("external_order_id")
+  
+  // 🆕 关联资源
+  resourceId String? @map("resource_id")
+  
+  // 🆕 积分购买
+  pointsAmount Int? @map("points_amount")
+  
+  // 🆕 打赏
+  postId          String? @map("post_id")
+  donationMessage String? @db.Text @map("donation_message")
+  
+  metadata Json? @default("{}")
+
+  // 订单时效
+  expiresAt DateTime? @map("expires_at") // 订单过期时间
+  paidAt    DateTime? @map("paid_at") // 支付完成时间
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  transactions Transaction[]
+
+  @@index([userId])
+  @@index([orderType]) // 🆕
+  @@index([resourceId]) // 🆕
+  @@index([status])
+  @@index([externalOrderId])
+  @@index([userId, status, createdAt]) // 复合索引：用户订单历史查询
+  @@index([status, createdAt]) // 复合索引：订单管理和统计
+  @@index([expiresAt]) // 过期订单清理
+  @@map("orders")
+}
+
+// 🆕 订单类型枚举
+enum OrderType {
+  RESOURCE_ACCESS // 资源获取（不是下载）
+  POINTS_PURCHASE // 积分购买
+  DONATION        // 打赏
+  SPONSORSHIP     // 赞助
+}
+
+// 订单状态枚举
+enum OrderStatus {
+  PENDING   // 待支付
+  PAID      // 已支付
+  CANCELLED // 已取消
+  REFUNDED  // 已退款
+  EXPIRED   // 已过期
+}
+
+// 支付方式枚举
+enum PaymentMethod {
+  WECHAT_PAY // 微信支付
+  ALIPAY // 支付宝
+}
+
+// 交易记录表
+model Transaction {
+  id                    String   @id @default(uuid())
+  orderId               String   @map("order_id")
+  externalTransactionId String?  @unique @map("external_transaction_id")
+  paymentGateway        String   @map("payment_gateway")
+  gatewayResponse       Json?    @map("gateway_response")
+  amount                Decimal  @db.Decimal(10, 2)
+  processedAt           DateTime @default(now()) @map("processed_at")
+
+  // 关联关系
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([externalTransactionId])
+  @@map("transactions")
+}
+
+// 打赏记录表
+model Donation {
+  id              String         @id @default(uuid())
+  postId          String         @map("post_id")
+  userId          String         @map("user_id")
+  amount          Decimal        @db.Decimal(10, 2) // 金额
+  message         String?        @db.Text // 打赏留言
+  status          DonationStatus @default(PENDING)
+  paymentMethod   PaymentMethod  @map("payment_method") // wechat/alipay
+  transactionId   String?        @map("transaction_id") // 支付平台交易ID
+  externalOrderId String?        @unique @map("external_order_id") // 外部订单ID
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  @@index([postId])
+  @@index([userId])
+  @@index([status])
+  @@index([externalOrderId])
+  @@index([postId, status]) // 复合索引：文章打赏统计
+  @@index([userId, status, createdAt]) // 复合索引：用户打赏历史
+  @@map("donations")
+}
+
+// 打赏状态枚举
+enum DonationStatus {
+  PENDING // 待支付
+  PAID // 已支付
+  FAILED // 支付失败
+  REFUNDED // 已退款
+}
+
+// 🆕 积分套餐表
+model PointsPackage {
+  id          String  @id @default(uuid())
+  name        String  // 套餐名称
+  points      Int     // 积分数量
+  price       Decimal @db.Decimal(10, 2) // 价格
+  bonus       Int     @default(0) // 赠送积分
+  isActive    Boolean @default(true) @map("is_active")
+  sortOrder   Int     @default(0) @map("sort_order")
+  description String? @db.Text
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("points_packages")
+}
+
+// 🆕 积分交易记录表
+model PointsTransaction {
+  id             String                  @id @default(uuid())
+  userId         String                  @map("user_id")
+  type           PointsTransactionType
+  amount         Int // 正数为增加，负数为消耗
+  balance        Int // 交易后余额
+  reason         String                  @db.Text
+  relatedOrderId String?                 @map("related_order_id")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+  @@index([userId, createdAt]) // 复合索引：用户积分历史查询
+  @@map("points_transactions")
+}
+
+// 🆕 积分交易类型枚举
+enum PointsTransactionType {
+  PURCHASE      // 购买
+  SIGN_IN       // 签到
+  INVITE        // 邀请奖励
+  RESOURCE_USE  // 资源使用消耗（不是下载）
+  ADMIN_ADJUST  // 管理员调整
+  REFUND        // 退款
+  SYSTEM_CLEAR  // 系统清零
+}
+
+// 🆕 积分兑换比例配置表
+model PointsExchangeConfig {
+  id          String   @id @default(uuid())
+  name        String   // 配置名称
+  exchangeRate Decimal @db.Decimal(10, 4) @map("exchange_rate") // 兑换比例（1积分 = X元）
+  isActive    Boolean  @default(true) @map("is_active")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("points_exchange_configs")
+}

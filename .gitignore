@@ -1,0 +1,112 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+.nyc_output
+
+# Production
+dist/
+build/
+.next/
+.nuxt/
+.output/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.history/
+
+# Prisma
+*.db
+*.db-journal
+
+# Generated files
+.prisma/
+prisma/migrations/**/migration_lock.toml
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Docker
+.docker/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+
+# Misc
+*.pem
+.vercel
+.turbo
+
+# Test accounts and sensitive documentation
+TEST_ACCOUNTS.md
+**/TEST_ACCOUNTS.md
+
+# Chinese documentation files (project-specific)
+全栈博客系统开发方案*.txt
+开发规范*.txt
+璞玉*.txt
+*.txt
+!robots.txt
+!package-lock.json
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Database dumps
+*.sql
+*.dump
+
+# Certificates and keys
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# Kiro AI assistant files
+.kiro/
+
+# Test results and reports
+test-results/
+playwright-report/
+
+# System evaluation and internal reports
+SYSTEM_EVALUATION_REPORT.md
+*_EVALUATION_REPORT.md
+*_SUMMARY.md
+TASK_*.md
+**/TASK_*.md

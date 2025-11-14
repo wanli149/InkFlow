@@ -1,0 +1,65 @@
+# 签到记录列表
+query GetSignInRecords($userId: ID, $startDate: DateTime, $endDate: DateTime, $limit: Int, $offset: Int) {
+  signInRecords(userId: $userId, startDate: $startDate, endDate: $endDate, limit: $limit, offset: $offset) {
+    id
+    userId
+    signInDate
+    pointsEarned
+    consecutiveDays
+    createdAt
+    user {
+      id
+      username
+      displayName
+    }
+  }
+}
+
+# 签到奖励配置
+query GetSignInRewardConfig {
+  signInRewardConfig {
+    id
+    name
+    dailyRewards
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+# 签到统计
+query GetSignInStats($startDate: DateTime, $endDate: DateTime) {
+  signInStats(startDate: $startDate, endDate: $endDate) {
+    totalSignIns
+    uniqueUsers
+    averageConsecutiveDays
+    totalPointsIssued
+    byConsecutiveDays {
+      days
+      count
+    }
+    topUsers {
+      userId
+      username
+      consecutiveDays
+      totalSignIns
+      totalPoints
+    }
+    dailyStats {
+      date
+      signInCount
+      uniqueUsers
+      pointsIssued
+    }
+  }
+}
+
+# 变更操作
+mutation UpdateSignInRewardConfig($input: UpdateSignInRewardConfigInput!) {
+  updateSignInRewardConfig(input: $input) {
+    id
+    name
+    dailyRewards
+    isActive
+  }
+}

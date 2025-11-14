@@ -1,0 +1,369 @@
+# 积分流转逻辑测试 GraphQL 查询
+
+# ============================================
+# 1. 用户签到测试
+# ============================================
+
+# 1.1 执行签到
+mutation SignIn {
+  signIn {
+    success
+    pointsEarned
+    consecutiveDays
+    totalPoints
+    message
+  }
+}
+
+# 1.2 查询用户积分信息
+query MyPoints {
+  myPoints {
+    points
+    totalPoints
+    lastSignInAt
+    consecutiveSignIns
+  }
+}
+
+# 1.3 查询签到统计
+query SignInStats {
+  mySignInStats {
+    totalSignIns
+    consecutiveDays
+    longestStreak
+    totalPointsEarned
+    lastSignInAt
+  }
+}
+
+# 1.4 查询本月签到日历
+query MonthlyCalendar {
+  myMonthlySignInCalendar(year: 2025, month: 11) {
+    year
+    month
+    days {
+      day
+      signedIn
+      pointsEarned
+    }
+  }
+}
+
+# ============================================
+# 2. 积分交易历史测试（Monetization Service）
+# ============================================
+
+# 2.1 查询用户积分交易历史
+query PointsHistory($userId: ID!) {
+  userPointsTransactions(userId: $userId, limit: 10) {
+    transactions {
+      id
+      userId
+      type
+      amount
+      balance
+      reason
+      createdAt
+    }
+    total
+  }
+}
+
+# 2.2 查询积分统计
+query PointsStats($userId: ID!) {
+  userPointsStats(userId: $userId) {
+    totalEarned
+    totalSpent
+    currentBalance
+    transactionCount
+    lastTransactionAt
+  }
+}
+
+# ============================================
+# 3. 邀请系统测试
+# ============================================
+
+# 3.1 查询我的邀请信息
+query MyInviteInfo {
+  myInviteInfo {
+    inviteCode
+    inviteUrl
+    totalInvites
+    registeredCount
+    paidCount
+    totalRewards
+  }
+}
+
+# 3.2 查询邀请记录
+query MyInviteRecords {
+  myInviteRecords(limit: 10) {
+    records {
+      id
+      inviteeId
+      inviteeName
+      status
+      rewardPoints
+      createdAt
+      registeredAt
+      firstPaidAt
+    }
+    total
+  }
+}
+
+# 3.3 使用邀请码（需要新用户）
+mutation UseInviteCode($code: String!) {
+  useInviteCode(code: $code) {
+    success
+    message
+    inviterReward
+    inviteeReward
+  }
+}
+
+# 3.4 查询邀请奖励配置（管理员）
+query InviteRewardConfig {
+  inviteRewardConfig {
+    id
+    name
+    registerReward
+    firstPayReward
+    inviteeRegisterReward
+    inviteeFirstPayReward
+    isActive
+  }
+}
+
+# ============================================
+# 4. 积分套餐测试（Monetization Service）
+# ============================================
+
+# 4.1 查询所有积分套餐
+query PointsPackages {
+  pointsPackages {
+    id
+    name
+    points
+    price
+    bonus
+    isActive
+    sortOrder
+    description
+  }
+}
+
+# 4.2 查询积分兑换比例配置
+query ExchangeConfig {
+  pointsExchangeConfig {
+    id
+    ratio
+    description
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+# 4.3 创建积分套餐（管理员）
+mutation CreatePointsPackage($input: CreatePointsPackageInput!) {
+  createPointsPackage(input: $input) {
+    id
+    name
+    points
+    price
+    bonus
+    isActive
+  }
+}
+
+# 示例变量：
+# {
+#   "input": {
+#     "name": "体验包",
+#     "points": 10,
+#     "price": 1,
+#     "bonus": 0,
+#     "sortOrder": 1,
+#     "description": "新手体验套餐"
+#   }
+# }
+
+# ============================================
+# 5. 资源链接测试（Content Service）
+# ============================================
+
+# 5.1 创建资源链接
+mutation CreateResourceLink($input: CreateResourceLinkInput!) {
+  createResourceLink(input: $input) {
+    id
+    postId
+    title
+    description
+    platform
+    url
+    password
+    isFree
+    requireAd
+    directPrice
+    pointsPrice
+    createdAt
+  }
+}
+
+# 示例变量：
+# {
+#   "input": {
+#     "postId": "post-id-here",
+#     "title": "测试资源",
+#     "description": "这是一个测试资源",
+#     "platform": "BAIDU",
+#     "url": "https://pan.baidu.com/s/test",
+#     "password": "1234",
+#     "isFree": false,
+#     "requireAd": false,
+#     "directPrice": 9.9,
+#     "pointsPrice": 10
+#   }
+# }
+
+# 5.2 查询资源链接
+query ResourceLink($id: ID!) {
+  resourceLink(id: $id) {
+    id
+    postId
+    title
+    description
+    platform
+    url
+    password
+    fileSize
+    fileType
+    linkStatus
+    isFree
+    requireAd
+    requireAdForRepeat
+    directPrice
+    pointsPrice
+    dailyViewLimit
+    viewCount
+    accessCount
+    revenue
+    createdAt
+    updatedAt
+  }
+}
+
+# 5.3 查询文章的所有资源
+query PostResources($postId: ID!) {
+  postResources(postId: $postId) {
+    resources {
+      id
+      title
+      platform
+      isFree
+      directPrice
+      pointsPrice
+    }
+    total
+  }
+}
+
+# ============================================
+# 6. 广告系统测试（Config Service）
+# ============================================
+
+# 6.1 开始观看广告
+mutation StartAdView($input: StartAdViewInput!) {
+  startAdView(input: $input) {
+    id
+    userId
+    adSlotId
+    resourceId
+    viewDuration
+    isCompleted
+    rewardGranted
+    createdAt
+  }
+}
+
+# 示例变量：
+# {
+#   "input": {
+#     "adSlotId": "ad-slot-id",
+#     "resourceId": "resource-id"
+#   }
+# }
+
+# 6.2 完成广告观看
+mutation CompleteAdView($input: CompleteAdViewInput!) {
+  completeAdView(input: $input) {
+    id
+    isCompleted
+    rewardGranted
+    rewardAmount
+  }
+}
+
+# 示例变量：
+# {
+#   "input": {
+#     "adViewId": "ad-view-id",
+#     "duration": 30
+#   }
+# }
+
+# 6.3 查询广告奖励配置
+query AdRewardConfig($id: ID!) {
+  adRewardConfig(id: $id) {
+    id
+    name
+    rewardType
+    rewardAmount
+    requiredDuration
+    dailyLimit
+    cooldownSeconds
+    isActive
+  }
+}
+
+# 6.4 查询我的今日广告观看记录
+query MyAdViewsToday {
+  myAdViewsToday {
+    views {
+      id
+      adSlotId
+      resourceId
+      viewDuration
+      isCompleted
+      rewardGranted
+      createdAt
+    }
+    total
+    remainingToday
+  }
+}
+
+# ============================================
+# 7. 完整流程测试
+# ============================================
+
+# 测试流程：
+# 1. 用户签到 → 获得积分
+# 2. 查询积分余额 → 验证积分增加
+# 3. 查询积分交易历史 → 验证交易记录
+# 4. 创建资源链接 → 设置积分价格
+# 5. 使用积分购买资源 → 扣除积分
+# 6. 再次查询积分余额 → 验证积分减少
+# 7. 再次查询交易历史 → 验证消费记录
+
+# ============================================
+# 8. 测试注意事项
+# ============================================
+
+# 1. 需要先登录获取 JWT token
+# 2. 在请求头中添加：Authorization: Bearer <token>
+# 3. 签到每天只能一次
+# 4. 某些操作需要管理员权限
+# 5. 测试前确保数据库中有测试数据

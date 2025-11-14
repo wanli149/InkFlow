@@ -1,0 +1,51 @@
+# 广告相关查询和变更
+
+# 开始观看广告
+mutation StartAdView($adSlotId: ID!, $resourceId: ID) {
+  startAdView(adSlotId: $adSlotId, resourceId: $resourceId) {
+    success
+    adViewId
+    message
+  }
+}
+
+# 完成广告观看
+mutation CompleteAdView($adViewId: ID!, $duration: Int!) {
+  completeAdView(adViewId: $adViewId, duration: $duration) {
+    success
+    adViewId
+    rewardGranted
+    rewardAmount
+    message
+  }
+}
+
+# 查询广告奖励配置
+query GetAdRewardConfig($adSlotId: ID!) {
+  adRewardConfig(adSlotId: $adSlotId) {
+    id
+    requiredDuration
+    dailyLimit
+    cooldownSeconds
+    isActive
+    remainingToday
+  }
+}
+
+# 查询今日广告观看次数
+query GetMyAdViewsToday {
+  myAdViewsToday
+}
+
+# 查询广告观看历史
+query GetAdViewHistory($userId: ID!, $limit: Int, $offset: Int) {
+  adViewHistory(userId: $userId, limit: $limit, offset: $offset) {
+    id
+    adSlotId
+    resourceId
+    viewDuration
+    isCompleted
+    rewardGranted
+    createdAt
+  }
+}

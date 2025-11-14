@@ -1,0 +1,191 @@
+// Prisma Schema for Auth Service
+// 用户认证服务数据模型
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/auth-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("AUTH_DATABASE_URL")
+}
+
+// 用户表
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(USER)
+
+  // 用户资料
+  displayName String? @map("display_name") // 显示名称
+  avatar      String? // 头像URL
+  bio         String? @db.Text // 个人简介
+
+  // 两步验证
+  twoFactorEnabled     Boolean @default(false) @map("two_factor_enabled")
+  twoFactorSecret      String? @map("two_factor_secret")
+  twoFactorBackupCodes String? @map("two_factor_backup_codes")
+
+  // 账户状态
+  isActive        Boolean   @default(true) @map("is_active") // 账户是否激活
+  isEmailVerified Boolean   @default(false) @map("is_email_verified") // 邮箱是否验证
+  lastLoginAt     DateTime? @map("last_login_at") // 最后登录时间
+
+  // 🆕 积分系统字段
+  points      Int @default(0) // 当前积分
+  totalPoints Int @default(0) @map("total_points") // 累计获得积分
+
+  // 🆕 签到系统字段
+  lastSignInAt        DateTime? @map("last_sign_in_at") // 最后签到时间
+  consecutiveSignIns  Int       @default(0) @map("consecutive_sign_ins") // 连续签到天数
+
+  // 🆕 邀请系统字段
+  inviteCode String  @unique @default(cuid()) @map("invite_code") // 邀请码
+  invitedBy  String? @map("invited_by") // 邀请人ID
+
+  // 🆕 邮件通知字段
+  emailNotification Boolean @default(true) @map("email_notification") // 是否接收邮件通知
+
+  // 🆕 用户类型标识
+  isPaidUser Boolean @default(false) @map("is_paid_user") // 是否为付费用户（购买过积分）
+
+  // 🆕 软删除字段
+  deletedAt    DateTime? @map("deleted_at") // 软删除时间
+  deleteReason String?   @map("delete_reason") // 删除原因
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  signInRecords SignInRecord[]
+  inviteRecords InviteRecord[] @relation("Inviter")
+  invitedUsers  InviteRecord[] @relation("Invitee")
+
+  @@index([twoFactorEnabled])
+  @@index([isActive])
+  @@index([email])
+  @@index([role])
+  @@index([inviteCode])
+  @@index([invitedBy])
+  @@index([lastLoginAt])
+  @@index([isPaidUser])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+// 用户角色枚举
+enum UserRole {
+  ADMIN
+  USER
+  GUEST
+}
+
+// 🆕 签到记录表
+model SignInRecord {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  signInDate      DateTime @map("sign_in_date") // 签到日期（只保留日期部分）
+  pointsEarned    Int      @map("points_earned") // 获得的积分
+  consecutiveDays Int      @map("consecutive_days") // 连续签到天数
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  // 关联关系
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, signInDate]) // 每个用户每天只能签到一次
+  @@index([userId])
+  @@index([signInDate])
+  @@index([createdAt])
+  @@map("sign_in_records")
+}
+
+// 🆕 邀请记录表
+model InviteRecord {
+  id         String              @id @default(uuid())
+  inviterId  String              @map("inviter_id") // 邀请人
+  inviteeId  String              @map("invitee_id") // 被邀请人
+  status     InviteRecordStatus  @default(PENDING) // 状态
+  
+  // 奖励信息
+  inviterRegisterReward   Int @default(0) @map("inviter_register_reward") // 邀请人：注册奖励
+  inviterFirstPayReward   Int @default(0) @map("inviter_first_pay_reward") // 邀请人：首次付费奖励
+  inviteeRegisterReward   Int @default(0) @map("invitee_register_reward") // 被邀请人：注册奖励
+  inviteeFirstPayReward   Int @default(0) @map("invitee_first_pay_reward") // 被邀请人：首次付费奖励
+  
+  // 奖励发放状态
+  registerRewardGranted Boolean @default(false) @map("register_reward_granted")
+  firstPayRewardGranted Boolean @default(false) @map("first_pay_reward_granted")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  inviter User @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User @relation("Invitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@index([inviterId])
+  @@index([inviteeId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("invite_records")
+}
+
+// 🆕 邀请记录状态枚举
+enum InviteRecordStatus {
+  PENDING    // 待注册
+  REGISTERED // 已注册
+  PAID       // 已付费
+}
+
+// 🆕 邀请奖励配置表
+model InviteRewardConfig {
+  id                      String   @id @default(uuid())
+  name                    String   // 配置名称
+  
+  // 邀请人奖励
+  inviterRegisterReward   Int      @map("inviter_register_reward") // 好友注册奖励（积分）
+  inviterFirstPayReward   Int      @map("inviter_first_pay_reward") // 好友首次付费奖励（积分）
+  
+  // 被邀请人奖励
+  inviteeRegisterReward   Int      @map("invitee_register_reward") // 注册奖励（积分）
+  inviteeFirstPayReward   Int      @map("invitee_first_pay_reward") // 首次付费奖励（积分）
+  
+  // 邀请文案模板
+  inviteTitle             String   @map("invite_title") // 邀请标题
+  inviteContent           String   @db.Text @map("invite_content") // 邀请内容
+  
+  // 防作弊设置
+  ipDailyLimit            Int      @default(3) @map("ip_daily_limit") // 同一IP每日最多注册账号数
+  monthlyRewardLimit      Int      @default(500) @map("monthly_reward_limit") // 单个用户每月最多获得积分
+  
+  isActive                Boolean  @default(true) @map("is_active")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("invite_reward_configs")
+}
+
+// 🆕 签到奖励配置表
+model SignInRewardConfig {
+  id                  String   @id @default(uuid())
+  name                String   // 配置名称
+  
+  // 连续签到奖励规则（JSON 数组）
+  // 例如: [1, 2, 3, 4, 5, 6, 10] 表示第1-7天的奖励积分
+  dailyRewards        Json     @map("daily_rewards")
+  
+  // 签到时间限制
+  allowMakeup         Boolean  @default(false) @map("allow_makeup") // 是否允许补签
+  makeupCost          Int      @default(10) @map("makeup_cost") // 补签消耗积分
+  
+  isActive            Boolean  @default(true) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("sign_in_reward_configs")
+}

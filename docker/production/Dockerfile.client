@@ -1,0 +1,49 @@
+# 多阶段构建 - 客户端生产镜像
+# 使用方式: docker build --build-arg CLIENT_NAME=admin-client -f Dockerfile.client .
+
+# 阶段 1: 构建
+FROM node:18-alpine AS builder
+
+ARG CLIENT_NAME
+ENV CLIENT_NAME=${CLIENT_NAME}
+
+WORKDIR /app
+
+# 复制 package 文件
+COPY package*.json ./
+COPY packages/shared-types/package*.json ./packages/shared-types/
+COPY clients/${CLIENT_NAME}/package*.json ./clients/${CLIENT_NAME}/
+
+# 安装依赖
+RUN npm ci && \
+    npm cache clean --force
+
+# 复制源代码
+COPY packages/shared-types ./packages/shared-types
+COPY clients/${CLIENT_NAME} ./clients/${CLIENT_NAME}
+COPY tsconfig.json ./
+
+# 构建
+RUN npm run build --workspace=@inkflow/shared-types && \
+    cd clients/${CLIENT_NAME} && npm run build
+
+# 阶段 2: 生产运行 (使用 Nginx)
+FROM nginx:alpine
+
+ARG CLIENT_NAME
+ENV CLIENT_NAME=${CLIENT_NAME}
+
+# 复制构建产物
+COPY --from=builder /app/clients/${CLIENT_NAME}/.output/public /usr/share/nginx/html
+
+# 复制 Nginx 配置
+COPY docker/production/nginx.conf /etc/nginx/nginx.conf
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://localhost:80/health || exit 1
+
+# 暴露端口
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,0 +1,159 @@
+# 积分套餐管理
+query GetPointsPackages {
+  pointsPackages {
+    id
+    name
+    points
+    price
+    bonus
+    isActive
+    description
+    sortOrder
+    createdAt
+    updatedAt
+  }
+}
+
+query GetPointsPackage($id: ID!) {
+  pointsPackage(id: $id) {
+    id
+    name
+    points
+    price
+    bonus
+    isActive
+    description
+    sortOrder
+    createdAt
+    updatedAt
+  }
+}
+
+# 积分交易记录
+query GetPointsTransactions($limit: Int, $offset: Int, $userId: ID, $type: PointsTransactionType) {
+  pointsTransactions(limit: $limit, offset: $offset, userId: $userId, type: $type) {
+    id
+    userId
+    type
+    amount
+    balance
+    reason
+    relatedOrderId
+    createdAt
+    user {
+      id
+      username
+      displayName
+    }
+  }
+}
+
+# 积分统计
+query GetPointsStats($startDate: DateTime, $endDate: DateTime) {
+  pointsStats(startDate: $startDate, endDate: $endDate) {
+    totalIssued
+    totalConsumed
+    totalPurchased
+    totalUsers
+    averageBalance
+    transactionsByType {
+      type
+      count
+      amount
+    }
+    dailyStats {
+      date
+      issued
+      consumed
+      purchased
+    }
+  }
+}
+
+# 积分兑换配置
+query GetPointsExchangeConfig {
+  pointsExchangeConfig {
+    id
+    exchangeRate
+    minPurchase
+    maxPurchase
+    isActive
+    updatedAt
+    updatedBy
+  }
+}
+
+# 用户积分详情（用于手动调整）
+query GetUserPointsDetail($userId: ID!) {
+  user(id: $userId) {
+    id
+    username
+    displayName
+    points
+    totalPoints
+    isPaidUser
+  }
+  pointsTransactions(userId: $userId, limit: 10) {
+    id
+    type
+    amount
+    balance
+    reason
+    createdAt
+  }
+}
+
+# 变更操作
+mutation CreatePointsPackage($input: CreatePointsPackageInput!) {
+  createPointsPackage(input: $input) {
+    id
+    name
+    points
+    price
+    bonus
+    isActive
+    description
+    sortOrder
+  }
+}
+
+mutation UpdatePointsPackage($id: ID!, $input: UpdatePointsPackageInput!) {
+  updatePointsPackage(id: $id, input: $input) {
+    id
+    name
+    points
+    price
+    bonus
+    isActive
+    description
+    sortOrder
+  }
+}
+
+mutation DeletePointsPackage($id: ID!) {
+  deletePointsPackage(id: $id)
+}
+
+mutation UpdatePointsExchangeConfig($input: UpdatePointsExchangeConfigInput!) {
+  updatePointsExchangeConfig(input: $input) {
+    id
+    exchangeRate
+    minPurchase
+    maxPurchase
+    isActive
+  }
+}
+
+mutation AdjustUserPoints($userId: ID!, $amount: Int!, $reason: String!) {
+  adjustUserPoints(userId: $userId, amount: $amount, reason: $reason) {
+    success
+    newBalance
+    transaction {
+      id
+      amount
+      balance
+      reason
+      createdAt
+    }
+  }
+}

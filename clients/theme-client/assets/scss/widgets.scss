@@ -1,0 +1,99 @@
+// Widget 统一样式
+.widget {
+  background-color: var(--puyu-secondary-background);
+  border: 1px solid var(--puyu-border-color);
+  border-radius: var(--puyu-border-radius);
+  padding: 1.5rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: rgba(58, 95, 91, 0.2);
+  }
+}
+
+.widget-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--puyu-heading-text);
+  margin: 0 0 1rem 0;
+  position: relative;
+  padding-bottom: 0.75rem;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: var(--puyu-accent-color);
+    border-radius: 2px;
+  }
+}
+
+.widget-content {
+  // Widget 内容区域
+}
+
+.widget-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  
+  .widget-list-item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--puyu-border-color);
+    transition: all 0.2s ease;
+    
+    &:last-child {
+      border-bottom: none;
+    }
+    
+    &:hover {
+      padding-left: 0.5rem;
+      background-color: rgba(58, 95, 91, 0.03);
+    }
+    
+    a {
+      color: var(--puyu-body-text);
+      text-decoration: none;
+      display: block;
+      transition: color 0.2s ease;
+      
+      &:hover {
+        color: var(--puyu-accent-color);
+      }
+    }
+  }
+}
+
+.widget-loading,
+.widget-error,
+.widget-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #999;
+  font-size: 0.875rem;
+}
+
+.widget-error {
+  color: #dc2626;
+}
+
+// Widget 动画
+@keyframes widget-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.widget {
+  animation: widget-fade-in 0.4s ease;
+}

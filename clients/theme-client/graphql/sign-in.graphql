@@ -1,0 +1,66 @@
+# 签到相关查询和变更
+
+# 执行签到
+mutation SignIn {
+  signIn {
+    success
+    pointsEarned
+    consecutiveDays
+    totalPoints
+    message
+  }
+}
+
+# 查询签到状态
+query GetSignInStatus($userId: ID!) {
+  user(id: $userId) {
+    id
+    lastSignInAt
+    consecutiveSignIns
+    canSignInToday
+  }
+}
+
+# 查询签到历史
+query GetSignInHistory($userId: ID!, $limit: Int, $offset: Int) {
+  signInHistory(userId: $userId, limit: $limit, offset: $offset) {
+    id
+    signInDate
+    pointsEarned
+    consecutiveDays
+    createdAt
+  }
+}
+
+# 查询签到统计
+query GetSignInStats($userId: ID!) {
+  signInStats(userId: $userId) {
+    totalSignIns
+    currentStreak
+    longestStreak
+    totalPointsEarned
+    lastSignInDate
+  }
+}
+
+# 查询月度签到日历
+query GetMonthlySignInCalendar($userId: ID!, $year: Int!, $month: Int!) {
+  monthlySignInCalendar(userId: $userId, year: $year, month: $month) {
+    year
+    month
+    signedDates
+    consecutiveDays
+  }
+}
+
+# 查询签到奖励配置
+query GetSignInRewardConfig {
+  signInRewardConfig {
+    id
+    name
+    dailyRewards
+    weeklyBonus
+    monthlyBonus
+    isActive
+  }
+}

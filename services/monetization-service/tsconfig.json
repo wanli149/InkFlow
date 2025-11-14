@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "module": "CommonJS",
+    "noPropertyAccessFromIndexSignature": false,
+    "strictPropertyInitialization": false
+  },
+  "include": ["src/**/*", "prisma/**/*"],
+  "exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.spec.ts"]
+}

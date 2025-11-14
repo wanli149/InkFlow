@@ -1,0 +1,88 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: inkflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inkflow_db
+      POSTGRES_USER: inkflow_user
+      POSTGRES_PASSWORD: inkflow_password
+      POSTGRES_MULTIPLE_DATABASES: auth_db,content_db,media_db,config_db,monetization_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-multiple-databases.sh:/docker-entrypoint-initdb.d/init-multiple-databases.sh:ro
+    networks:
+      - inkflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inkflow_user -d inkflow_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: inkflow-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    command: redis-server /usr/local/etc/redis/redis.conf
+    networks:
+      - inkflow-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MinIO (S3-compatible storage for development)
+  minio:
+    image: minio/minio:latest
+    container_name: inkflow-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: inkflow_minio
+      MINIO_ROOT_PASSWORD: inkflow_minio_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - inkflow-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # Adminer (Database management tool)
+  adminer:
+    image: adminer:latest
+    container_name: inkflow-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    networks:
+      - inkflow-network
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  minio_data:
+    driver: local
+
+networks:
+  inkflow-network:
+    driver: bridge

@@ -1,0 +1,38 @@
+query GetSubscriptionStatus($userId: ID!) {
+  subscriptionStatus(userId: $userId) {
+    userId
+    currentTier {
+      id
+      name
+      level
+      price
+      features
+    }
+    expiresAt
+    isActive
+  }
+}
+
+mutation CreateOrder($input: CreateOrderInput!) {
+  createOrder(input: $input) {
+    id
+    userId
+    amount
+    status
+    paymentMethod
+    paymentUrl
+    createdAt
+  }
+}
+
+mutation CreateSubscription($tierId: ID!) {
+  createSubscription(tierId: $tierId) {
+    id
+    userId
+    amount
+    status
+    paymentMethod
+    paymentUrl
+    createdAt
+  }
+}

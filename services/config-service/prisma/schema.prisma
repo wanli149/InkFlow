@@ -1,0 +1,125 @@
+// Prisma Schema for Config Service
+// 系统配置服务数据模型
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/config-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("CONFIG_DATABASE_URL")
+}
+
+// 主题设置表
+model ThemeSettings {
+  id         String   @id @default(uuid())
+  themeId    String   @unique @map("theme_id")
+  configJson Json     @map("config_json")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("theme_settings")
+}
+
+// 网站基本设置表
+model SiteSettings {
+  id       String   @id @default(uuid())
+  key      String   @unique // 设置键，例如 "basic_settings"
+  settings Json     // 设置内容
+  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("site_settings")
+}
+
+// 广告位表
+model AdSlot {
+  id        String   @id @default(uuid())
+  slotId    String   @unique @map("slot_id")
+  name      String
+  adCode    String?  @map("ad_code") @db.Text
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  campaigns AdCampaign[]
+
+  @@map("ad_slots")
+}
+
+// 广告活动表
+model AdCampaign {
+  id               String    @id @default(uuid())
+  slotId           String    @map("slot_id")
+  campaignName     String    @map("campaign_name")
+  startDate        DateTime? @map("start_date")
+  endDate          DateTime? @map("end_date")
+  clickCount       Int       @default(0) @map("click_count")
+  impressionCount  Int       @default(0) @map("impression_count")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  // 关联关系
+  slot AdSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  @@index([slotId])
+  @@index([startDate, endDate])
+  @@map("ad_campaigns")
+}
+
+// 友情链接表
+model FriendLink {
+  id          String   @id @default(uuid())
+  name        String   // 网站名称
+  url         String   // 网站链接
+  description String?  @db.Text // 描述
+  logo        String?  // Logo URL
+  order       Int      @default(0) // 排序
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([order])
+  @@index([isActive])
+  @@map("friend_links")
+}
+
+// 🆕 广告观看记录表
+model AdView {
+  id           String   @id @default(uuid())
+  userId       String?  @map("user_id") // 可为空（游客）
+  adSlotId     String   @map("ad_slot_id")
+  resourceId   String?  @map("resource_id") // 关联的资源
+  viewDuration Int      @map("view_duration") // 观看时长（秒）
+  isCompleted  Boolean  @default(false) @map("is_completed") // 是否看完
+  rewardGranted Boolean @default(false) @map("reward_granted") // 是否已发放奖励
+  ipAddress    String?  @map("ip_address") // 防刷
+  userAgent    String?  @map("user_agent") // 用户代理
+  
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([adSlotId])
+  @@index([resourceId])
+  @@index([createdAt])
+  @@index([userId, createdAt]) // 复合索引：用户观看历史
+  @@index([ipAddress, createdAt]) // 防刷检测
+  @@map("ad_views")
+}
+
+// 🆕 广告奖励配置表
+model AdRewardConfig {
+  id               String   @id @default(uuid())
+  name             String   // 配置名称
+  requiredDuration Int      @map("required_duration") // 需要观看的时长（秒）
+  dailyLimit       Int      @map("daily_limit") // 每日观看上限
+  cooldownSeconds  Int      @default(60) @map("cooldown_seconds") // 观看间隔（秒）
+  isActive         Boolean  @default(true) @map("is_active")
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("ad_reward_configs")
+}

@@ -1,0 +1,313 @@
+// 主题动画效果样式
+
+// 滚动动画基础样式
+[data-animate] {
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &.animate-in {
+    opacity: 1;
+  }
+}
+
+// 淡入向上
+[data-animate="fade-up"] {
+  transform: translateY(30px);
+  
+  &.animate-in {
+    transform: translateY(0);
+  }
+}
+
+// 淡入向下
+[data-animate="fade-down"] {
+  transform: translateY(-30px);
+  
+  &.animate-in {
+    transform: translateY(0);
+  }
+}
+
+// 淡入向左
+[data-animate="fade-left"] {
+  transform: translateX(30px);
+  
+  &.animate-in {
+    transform: translateX(0);
+  }
+}
+
+// 淡入向右
+[data-animate="fade-right"] {
+  transform: translateX(-30px);
+  
+  &.animate-in {
+    transform: translateX(0);
+  }
+}
+
+// 缩放淡入
+[data-animate="zoom-in"] {
+  transform: scale(0.95);
+  
+  &.animate-in {
+    transform: scale(1);
+  }
+}
+
+// 缩放淡出
+[data-animate="zoom-out"] {
+  transform: scale(1.05);
+  
+  &.animate-in {
+    transform: scale(1);
+  }
+}
+
+// 卡片悬停效果 - Lift（上浮）
+.card-hover-lift {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &.card-hover-subtle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  
+  &.card-hover-medium:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  }
+  
+  &.card-hover-strong:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  }
+}
+
+// 卡片悬停效果 - 3D
+.card-hover-3d {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+  
+  &.card-hover-subtle:hover {
+    transform: perspective(1000px) rotateX(2deg) rotateY(2deg) translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  }
+  
+  &.card-hover-medium:hover {
+    transform: perspective(1000px) rotateX(3deg) rotateY(3deg) translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  }
+  
+  &.card-hover-strong:hover {
+    transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateY(-6px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.18);
+  }
+}
+
+// 卡片悬停效果 - Glow（发光）
+.card-hover-glow {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &.card-hover-subtle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(58, 95, 91, 0.2),
+                0 0 20px rgba(58, 95, 91, 0.1);
+  }
+  
+  &.card-hover-medium:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(58, 95, 91, 0.25),
+                0 0 30px rgba(58, 95, 91, 0.15);
+  }
+  
+  &.card-hover-strong:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 24px rgba(58, 95, 91, 0.3),
+                0 0 40px rgba(58, 95, 91, 0.2);
+  }
+}
+
+// 卡片悬停效果 - Scale（缩放）
+.card-hover-scale {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &.card-hover-subtle:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  
+  &.card-hover-medium:hover {
+    transform: scale(1.03);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  }
+  
+  &.card-hover-strong:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  }
+}
+
+// 按钮涟漪效果
+.button-ripple {
+  position: relative;
+  overflow: hidden;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+  
+  &:active::after {
+    width: 300px;
+    height: 300px;
+  }
+}
+
+// 输入框聚焦动画
+.input-focus {
+  transition: border-color 0.3s ease,
+              box-shadow 0.3s ease,
+              transform 0.3s ease;
+  
+  &:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(58, 95, 91, 0.15);
+  }
+}
+
+// 链接悬停动画
+.link-hover {
+  position: relative;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--puyu-accent-color);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  &:hover::after {
+    width: 100%;
+  }
+}
+
+// 交错动画
+.stagger-animation {
+  animation: stagger-fade-in 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes stagger-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 视差效果
+.parallax-layer {
+  transition: transform 0.1s ease-out;
+  will-change: transform;
+}
+
+// 减少动画（用户偏好）
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  [data-animate] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+// 加载动画
+.loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 0%,
+    #f8f8f8 20%,
+    #f0f0f0 40%,
+    #f0f0f0 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// 脉冲动画
+.pulse-animation {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+// 旋转动画
+.spin-animation {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// 弹跳动画
+.bounce-animation {
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}

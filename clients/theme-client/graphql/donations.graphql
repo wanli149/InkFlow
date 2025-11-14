@@ -1,0 +1,73 @@
+# 打赏相关查询和变更
+
+# 创建打赏订单
+mutation CreateDonation($postId: ID!, $amount: Float!, $message: String, $paymentMethod: PaymentMethod!) {
+  createDonation(postId: $postId, amount: $amount, message: $message, paymentMethod: $paymentMethod) {
+    id
+    orderType
+    amount
+    status
+    paymentUrl
+    donationMessage
+    expiresAt
+  }
+}
+
+# 查询文章的打赏列表
+query GetPostDonations($postId: ID!, $limit: Int, $offset: Int) {
+  postDonations(postId: $postId, limit: $limit, offset: $offset) {
+    id
+    userId
+    user {
+      id
+      displayName
+      avatar
+    }
+    amount
+    message
+    createdAt
+  }
+}
+
+# 查询文章打赏统计
+query GetPostDonationStats($postId: ID!) {
+  postDonationStats(postId: $postId) {
+    totalAmount
+    donationCount
+    topDonors {
+      userId
+      userName
+      totalAmount
+    }
+  }
+}
+
+# 查询我的打赏记录
+query GetMyDonations($userId: ID!, $limit: Int, $offset: Int) {
+  myDonations(userId: $userId, limit: $limit, offset: $offset) {
+    id
+    postId
+    post {
+      id
+      title
+      slug
+    }
+    amount
+    message
+    createdAt
+  }
+}
+
+# 查询赞助商列表
+query GetSponsors {
+  sponsors {
+    id
+    name
+    logo
+    website
+    tier
+    description
+    isActive
+    sortOrder
+  }
+}

@@ -1,0 +1,54 @@
+/* 基础过渡效果 - 简化版本，确保内容始终可见 */
+
+/* 通用过渡 */
+* {
+  transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 卡片悬停效果 */
+.puyu-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.puyu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* 按钮效果 */
+.puyu-button {
+  transition: all 0.2s ease;
+}
+
+.puyu-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.puyu-button:active {
+  transform: translateY(0);
+}
+
+/* 链接悬停效果 */
+a {
+  transition: color 0.2s ease;
+}
+
+/* 图片悬停效果 */
+img {
+  transition: transform 0.3s ease;
+}
+
+/* 禁用动画（用户偏好） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

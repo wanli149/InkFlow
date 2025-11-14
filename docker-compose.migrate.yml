@@ -1,0 +1,74 @@
+# Docker Compose 配置 - 数据库迁移
+# 用于在容器环境中运行数据库迁移
+
+version: '3.8'
+
+services:
+  # Auth Service 迁移
+  migrate-auth:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    command: npx prisma migrate deploy
+    environment:
+      - AUTH_DATABASE_URL=${AUTH_DATABASE_URL}
+    depends_on:
+      - postgres
+    networks:
+      - inkflow-network
+
+  # Content Service 迁移
+  migrate-content:
+    build:
+      context: ./services/content-service
+      dockerfile: Dockerfile
+    command: npx prisma migrate deploy
+    environment:
+      - CONTENT_DATABASE_URL=${CONTENT_DATABASE_URL}
+    depends_on:
+      - postgres
+    networks:
+      - inkflow-network
+
+  # Media Service 迁移
+  migrate-media:
+    build:
+      context: ./services/media-service
+      dockerfile: Dockerfile
+    command: npx prisma migrate deploy
+    environment:
+      - MEDIA_DATABASE_URL=${MEDIA_DATABASE_URL}
+    depends_on:
+      - postgres
+    networks:
+      - inkflow-network
+
+  # Config Service 迁移
+  migrate-config:
+    build:
+      context: ./services/config-service
+      dockerfile: Dockerfile
+    command: npx prisma migrate deploy
+    environment:
+      - CONFIG_DATABASE_URL=${CONFIG_DATABASE_URL}
+    depends_on:
+      - postgres
+    networks:
+      - inkflow-network
+
+  # Monetization Service 迁移
+  migrate-monetization:
+    build:
+      context: ./services/monetization-service
+      dockerfile: Dockerfile
+    command: npx prisma migrate deploy
+    environment:
+      - MONETIZATION_DATABASE_URL=${MONETIZATION_DATABASE_URL}
+    depends_on:
+      - postgres
+    networks:
+      - inkflow-network
+
+networks:
+  inkflow-network:
+    external: true

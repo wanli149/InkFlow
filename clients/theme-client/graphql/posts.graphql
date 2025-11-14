@@ -1,0 +1,64 @@
+query GetPosts($filter: PostFilter, $pagination: PaginationInput) {
+  posts(filter: $filter, pagination: $pagination) {
+    edges {
+      node {
+        id
+        title
+        excerpt
+        content
+        status
+        author {
+          id
+          username
+        }
+        category {
+          id
+          name
+          slug
+        }
+        tags {
+          id
+          name
+          slug
+        }
+        createdAt
+        updatedAt
+      }
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+    totalCount
+  }
+}
+
+query GetPost($id: ID!) {
+  post(id: $id) {
+    id
+    title
+    excerpt
+    content
+    resourceLinks
+    status
+    author {
+      id
+      username
+      email
+    }
+    category {
+      id
+      name
+      slug
+    }
+    tags {
+      id
+      name
+      slug
+    }
+    createdAt
+    updatedAt
+  }
+}

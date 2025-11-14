@@ -1,0 +1,82 @@
+# 积分相关查询和变更
+
+# 查询用户积分信息
+query GetUserPoints($userId: ID!) {
+  user(id: $userId) {
+    id
+    points
+    totalPoints
+  }
+}
+
+# 查询积分历史
+query GetPointsHistory($userId: ID!, $limit: Int, $offset: Int) {
+  pointsTransactions(userId: $userId, limit: $limit, offset: $offset) {
+    id
+    type
+    amount
+    balance
+    reason
+    createdAt
+  }
+}
+
+# 查询积分统计
+query GetPointsStats($userId: ID!) {
+  pointsStats(userId: $userId) {
+    totalEarned
+    totalSpent
+    currentBalance
+    transactionCount
+  }
+}
+
+# 查询积分套餐列表
+query GetPointsPackages {
+  pointsPackages {
+    id
+    name
+    points
+    price
+    bonus
+    isActive
+    description
+    sortOrder
+  }
+}
+
+# 购买积分套餐
+mutation PurchasePoints($packageId: ID!, $paymentMethod: PaymentMethod!) {
+  purchasePoints(packageId: $packageId, paymentMethod: $paymentMethod) {
+    id
+    orderType
+    amount
+    status
+    paymentUrl
+    expiresAt
+  }
+}
+
+# 使用积分购买资源
+mutation UsePointsForResource($resourceId: ID!) {
+  usePointsForResource(resourceId: $resourceId) {
+    success
+    message
+    remainingPoints
+    accessRecord {
+      id
+      resourceId
+      accessType
+      createdAt
+    }
+  }
+}
+
+# 管理员调整用户积分
+mutation AdjustUserPoints($userId: ID!, $amount: Int!, $reason: String!) {
+  adjustUserPoints(userId: $userId, amount: $amount, reason: $reason) {
+    id
+    points
+    totalPoints
+  }
+}

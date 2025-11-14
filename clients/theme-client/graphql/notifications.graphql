@@ -1,0 +1,34 @@
+# 通知相关查询和变更
+
+# 查询用户通知设置
+query GetNotificationSettings($userId: ID!) {
+  user(id: $userId) {
+    id
+    emailNotification
+    email
+  }
+}
+
+# 更新通知设置
+mutation UpdateNotificationSettings($emailNotification: Boolean!) {
+  updateNotificationSettings(emailNotification: $emailNotification) {
+    id
+    emailNotification
+  }
+}
+
+# 订阅邮件通知
+mutation SubscribeEmailNotification($email: String!) {
+  subscribeEmailNotification(email: $email) {
+    success
+    message
+  }
+}
+
+# 取消订阅邮件通知
+mutation UnsubscribeEmailNotification($email: String!) {
+  unsubscribeEmailNotification(email: $email) {
+    success
+    message
+  }
+}

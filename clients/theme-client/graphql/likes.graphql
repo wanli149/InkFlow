@@ -1,0 +1,35 @@
+# 点赞相关查询和 Mutation
+
+# 点赞文章
+mutation LikePost($postId: ID!) {
+  likePost(postId: $postId) {
+    id
+    likeCount
+  }
+}
+
+# 取消点赞文章
+mutation UnlikePost($postId: ID!) {
+  unlikePost(postId: $postId) {
+    id
+    likeCount
+  }
+}
+
+# 检查用户是否点赞了文章
+query HasUserLikedPost($postId: ID!) {
+  hasUserLikedPost(postId: $postId)
+}
+
+# 获取相关文章推荐
+query GetRelatedPosts($postId: ID!, $limit: Int) {
+  relatedPosts(postId: $postId, limit: $limit) {
+    id
+    title
+    slug
+    excerpt
+    publishedAt
+    viewCount
+    likeCount
+  }
+}

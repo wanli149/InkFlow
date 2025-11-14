@@ -1,0 +1,124 @@
+{
+  "dashboard": {
+    "title": "InkFlow Business Metrics",
+    "tags": ["inkflow", "business"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Users (24h)",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "count(count_over_time(user_login_total[24h]))"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 }
+      },
+      {
+        "id": 2,
+        "title": "New Registrations",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(user_registrations_total[1h]))"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 }
+      },
+      {
+        "id": 3,
+        "title": "Content Views",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(post_views_total[5m])) by (access_level)"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 }
+      },
+      {
+        "id": 4,
+        "title": "Subscription Revenue (Daily)",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(increase(subscription_revenue_total[1d]))"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 }
+      },
+      {
+        "id": 5,
+        "title": "Subscription Conversion Rate",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(rate(subscriptions_created_total[1h])) / sum(rate(paywall_views_total[1h]))"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 }
+      },
+      {
+        "id": 6,
+        "title": "Active Subscriptions by Tier",
+        "type": "pie",
+        "targets": [
+          {
+            "expr": "sum(active_subscriptions) by (tier)"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 }
+      },
+      {
+        "id": 7,
+        "title": "Content Creation Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(posts_created_total[1h]))"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 }
+      },
+      {
+        "id": 8,
+        "title": "Paywall Impressions",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(paywall_views_total[5m])) by (required_tier)"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 }
+      },
+      {
+        "id": 9,
+        "title": "Failed Payment Attempts",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(increase(payment_transactions_total{status=\"failed\"}[1h]))"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 }
+      },
+      {
+        "id": 10,
+        "title": "Search Queries",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(search_queries_total[5m]))"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 28 }
+      }
+    ],
+    "refresh": "1m",
+    "time": {
+      "from": "now-24h",
+      "to": "now"
+    }
+  }
+}

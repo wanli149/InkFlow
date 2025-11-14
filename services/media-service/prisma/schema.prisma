@@ -1,0 +1,72 @@
+// Prisma Schema for Media Service
+// 媒体存储服务数据模型
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/media-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("MEDIA_DATABASE_URL")
+}
+
+// 媒体文件表
+model Media {
+  id           String  @id @default(uuid())
+  filename     String
+  originalName String  @map("original_name")
+  filePath     String  @map("file_path")
+  mimeType     String  @map("mime_type")
+  fileSize     BigInt  @map("file_size")
+  uploaderId   String  @map("uploader_id")
+  isPublic     Boolean @default(false) @map("is_public")
+
+  // 图片优化相关
+  width         Int? // 图片宽度
+  height        Int? // 图片高度
+  thumbnailPath String? @map("thumbnail_path") // 缩略图路径
+
+  // 文件元数据
+  alt     String? // 图片替代文本（SEO）
+  caption String? @db.Text // 图片说明
+
+  // 使用统计
+  usageCount Int @default(0) @map("usage_count") // 被引用次数
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at") // 软删除时间戳
+
+  @@index([uploaderId])
+  @@index([createdAt])
+  @@index([mimeType]) // 按文件类型查询
+  @@index([uploaderId, createdAt]) // 用户媒体库查询
+  @@index([deletedAt]) // 软删除查询
+  @@map("media")
+}
+
+// 上传会话表 (用于跟踪上传过程)
+model UploadSession {
+  id          String       @id @default(uuid())
+  userId      String       @map("user_id")
+  filename    String
+  contentType String       @map("content_type")
+  fileSize    BigInt       @map("file_size")
+  status      UploadStatus @default(PENDING)
+  expiresAt   DateTime     @map("expires_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([status])
+  @@index([expiresAt])
+  @@map("upload_sessions")
+}
+
+// 上传状态枚举
+enum UploadStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  EXPIRED
+}

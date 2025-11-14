@@ -1,0 +1,70 @@
+# 邀请相关查询和变更
+
+# 查询我的邀请信息
+query GetMyInviteInfo {
+  myInviteInfo {
+    inviteCode
+    inviteUrl
+    totalInvites
+    registeredCount
+    paidCount
+    totalRewardsEarned
+  }
+}
+
+# 查询邀请记录
+query GetInviteHistory($userId: ID!, $limit: Int, $offset: Int) {
+  inviteHistory(userId: $userId, limit: $limit, offset: $offset) {
+    id
+    inviterId
+    inviteeId
+    inviteeName
+    status
+    rewardPoints
+    createdAt
+    registeredAt
+    paidAt
+  }
+}
+
+# 使用邀请码注册
+mutation UseInviteCode($code: String!) {
+  useInviteCode(code: $code) {
+    success
+    message
+    rewardPoints
+  }
+}
+
+# 生成新的邀请码（如果需要）
+mutation GenerateInviteCode {
+  generateInviteCode {
+    inviteCode
+    inviteUrl
+  }
+}
+
+# 查询邀请奖励配置
+query GetInviteRewardConfig {
+  inviteRewardConfig {
+    id
+    name
+    registerReward
+    firstPayReward
+    inviteeRegisterReward
+    inviteeFirstPayReward
+    isActive
+  }
+}
+
+# 查询邀请统计
+query GetInviteStats($userId: ID!) {
+  inviteStats(userId: $userId) {
+    totalInvites
+    pendingCount
+    registeredCount
+    paidCount
+    totalRewardsEarned
+    conversionRate
+  }
+}

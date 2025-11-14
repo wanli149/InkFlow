@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inkflow-config
+  namespace: inkflow
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  
+  # Gateway 配置
+  GATEWAY_PORT: "4000"
+  CORS_ORIGIN: "https://yourdomain.com,https://admin.yourdomain.com"
+  
+  # 数据库配置
+  POSTGRES_HOST: "postgres-service"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "inkflow"
+  
+  # Redis 配置
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  
+  # ElasticSearch 配置
+  ELASTICSEARCH_NODE: "http://elasticsearch-service:9200"
+  
+  # 文件上传配置
+  MAX_FILE_SIZE: "10485760"
+  ALLOWED_MIME_TYPES: "image/jpeg,image/png,image/gif,image/webp,application/pdf"
+  
+  # 缓存配置
+  THEME_SETTINGS_CACHE_TTL: "3600"
+  
+  # 限流配置
+  RATE_LIMIT_WINDOW_MS: "60000"
+  RATE_LIMIT_MAX_REQUESTS: "100"

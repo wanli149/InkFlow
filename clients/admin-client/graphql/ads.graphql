@@ -1,0 +1,104 @@
+# 广告奖励配置
+query GetAdRewardConfigs {
+  adRewardConfigs {
+    id
+    name
+    requiredDuration
+    dailyLimit
+    cooldownSeconds
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+query GetAdRewardConfig($id: ID!) {
+  adRewardConfig(id: $id) {
+    id
+    name
+    requiredDuration
+    dailyLimit
+    cooldownSeconds
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+# 广告观看记录
+query GetAdViews($userId: ID, $adSlotId: ID, $limit: Int, $offset: Int) {
+  adViews(userId: $userId, adSlotId: $adSlotId, limit: $limit, offset: $offset) {
+    id
+    userId
+    adSlotId
+    resourceId
+    viewDuration
+    isCompleted
+    rewardGranted
+    ipAddress
+    createdAt
+    user {
+      id
+      username
+      displayName
+    }
+    resource {
+      id
+      title
+    }
+  }
+}
+
+# 广告统计
+query GetAdStats($startDate: DateTime, $endDate: DateTime) {
+  adStats(startDate: $startDate, endDate: $endDate) {
+    totalViews
+    completedViews
+    completionRate
+    rewardsGranted
+    byAdSlot {
+      adSlotId
+      views
+      completedViews
+      rewardsGranted
+    }
+    topUsers {
+      userId
+      username
+      viewCount
+    }
+    dailyStats {
+      date
+      views
+      completedViews
+      rewardsGranted
+    }
+  }
+}
+
+# 变更操作
+mutation CreateAdRewardConfig($input: CreateAdRewardConfigInput!) {
+  createAdRewardConfig(input: $input) {
+    id
+    name
+    requiredDuration
+    dailyLimit
+    cooldownSeconds
+    isActive
+  }
+}
+
+mutation UpdateAdRewardConfig($id: ID!, $input: UpdateAdRewardConfigInput!) {
+  updateAdRewardConfig(id: $id, input: $input) {
+    id
+    name
+    requiredDuration
+    dailyLimit
+    cooldownSeconds
+    isActive
+  }
+}
+
+mutation DeleteAdRewardConfig($id: ID!) {
+  deleteAdRewardConfig(id: $id)
+}
